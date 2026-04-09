@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>To-Do List Manager</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+<body>
+    <main class="page-shell">
+        <section class="todo-card">
+            <header class="dashboard-header">
+                <div>
+                    <h1>To-Do List Manager</h1>
+                    <p>Plan your day and keep momentum.</p>
+                </div>
+                <div class="user-controls">
+                    <span class="username-chip">Signed in as {{ current_user.username }}</span>
+                    <form action="{{ url_for('logout') }}" method="post">
+                        <button type="submit">Logout</button>
+                    </form>
+                </div>
+            </header>
+
+            <form id="add-task-form" class="add-task-form">
+                <input
+                    id="task-input"
+                    name="task_content"
+                    type="text"
+                    placeholder="What needs to be done?"
+                    required
+                />
+                <select id="priority-input" name="priority" aria-label="Set task priority">
+                    <option value="low">Low</option>
+                    <option value="medium" selected>Medium</option>
+                    <option value="high">High</option>
+                </select>
+                <input id="due-date-input" name="due_date" type="date" aria-label="Set task due date" />
+                <button type="submit">Add Task</button>
+            </form>
+
+            <nav class="filters" aria-label="Task filters">
+                <button type="button" class="filter-btn active" data-filter="all">All</button>
+                <button type="button" class="filter-btn" data-filter="active">Active</button>
+                <button type="button" class="filter-btn" data-filter="completed">Completed</button>
+                <button type="button" class="filter-btn" data-filter="high">High Priority</button>
+            </nav>
+
+            <p id="status-message" class="status-message" aria-live="polite"></p>
+
+            <ul id="task-list" class="task-list">
+                {% for task in tasks %}
+                    <li
+                        class="task-item {% if task.completed %}completed{% endif %}"
+                        data-id="{{ task._id }}"
+                        data-completed="{{ 'true' if task.completed else 'false' }}"
+                        data-priority="{{ task.priority }}"
+                    >
+                        <input class="task-toggle" type="checkbox" aria-label="Mark task as completed" {% if task.completed %}checked{% endif %} />
+                        <div class="task-main">
+                            <span class="task-content">{{ task.task_content }}</span>
+                            <input class="task-edit-input hidden" type="text" aria-label="Edit task content" value="{{ task.task_content }}" />
+                            <div class="task-meta">
+                                <span class="priority-badge priority-{{ task.priority }}">{{ task.priority|capitalize }}</span>
+                                <span class="due-date">Due: {{ task.due_date if task.due_date else 'No date' }}</span>
+                            </div>
+                            <div class="task-edit-meta hidden">
+                                <select class="task-edit-priority" aria-label="Edit task priority">
+                                    <option value="low" {% if task.priority == 'low' %}selected{% endif %}>Low</option>
+                                    <option value="medium" {% if task.priority == 'medium' %}selected{% endif %}>Medium</option>
+                                    <option value="high" {% if task.priority == 'high' %}selected{% endif %}>High</option>
+                                </select>
+                                <input class="task-edit-due-date" type="date" aria-label="Edit task due date" value="{{ task.due_date if task.due_date else '' }}" />
+                            </div>
+                        </div>
+                        <div class="task-actions">
+                            <button class="edit-btn" type="button">Edit</button>
+                            <button class="save-btn hidden" type="button">Save</button>
+                            <button class="delete-btn" type="button">Delete</button>
+                        </div>
+                    </li>
+                {% else %}
+                    <li class="empty-state">No tasks yet. Add one above.</li>
+                {% endfor %}
+            </ul>
+        </section>
+    </main>
+
+    <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>

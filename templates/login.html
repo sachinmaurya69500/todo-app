@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Login | To-Do Manager</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+<body>
+    <main class="page-shell">
+        <section class="auth-card">
+            <h1>Welcome Back</h1>
+            <p>Log in to manage your personal task board.</p>
+
+            {% if error %}
+                <p class="auth-error" role="alert">{{ error }}</p>
+            {% endif %}
+
+            <form method="post" class="auth-form">
+                <label for="username">Username</label>
+                <input id="username" name="username" type="text" autocomplete="username" required />
+
+                <label for="password">Password</label>
+                <input id="password" name="password" type="password" autocomplete="current-password" required />
+
+                <button type="submit">Login</button>
+            </form>
+
+            <p class="auth-link-row">No account yet? <a href="{{ url_for('register') }}">Register</a></p>
+        </section>
+    </main>
+</body>
+</html>
